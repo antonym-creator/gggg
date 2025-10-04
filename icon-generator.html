@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Icon Generator</title>
+</head>
+<body>
+    <h1>App Icon Generator</h1>
+    <p>Klicke die Buttons um Icons zu generieren und herunterzuladen:</p>
+    
+    <button onclick="generateIcon(180)">180x180 Icon generieren</button><br><br>
+    <button onclick="generateIcon(152)">152x152 Icon generieren</button><br><br>
+    <button onclick="generateIcon(120)">120x120 Icon generieren</button><br><br>
+    <button onclick="generateIcon(192)">192x192 Icon generieren</button><br><br>
+    <button onclick="generateIcon(512)">512x512 Icon generieren</button><br><br>
+
+    <canvas id="canvas" style="border: 1px solid #ccc; margin-top: 20px;"></canvas>
+
+    <script>
+        function generateIcon(size) {
+            // Setze Canvas und Body auf Fullscreen
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+            document.body.style.margin = '0';
+            document.body.style.padding = '0';
+            document.body.style.overflow = 'hidden';
+            document.body.style.background = 'black';
+            canvas.style.position = 'fixed';
+            canvas.style.top = '0';
+            canvas.style.left = '0';
+            canvas.style.width = '100vw';
+            canvas.style.height = '100vh';
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            // Buttons ausblenden
+            Array.from(document.getElementsByTagName('button')).forEach(btn => btn.style.display = 'none');
+            // Hintergrund
+            const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            gradient.addColorStop(0, '#4CAF50');
+            gradient.addColorStop(1, '#2196F3');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            // Runde Ecken simulieren
+            ctx.globalCompositeOperation = 'destination-in';
+            ctx.beginPath();
+            ctx.roundRect(0, 0, canvas.width, canvas.height, Math.min(canvas.width, canvas.height) * 0.15);
+            ctx.fill();
+            ctx.globalCompositeOperation = 'source-over';
+            // Text
+            ctx.fillStyle = 'white';
+            ctx.font = `bold ${Math.min(canvas.width, canvas.height) * 0.15}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('APP', canvas.width/2, canvas.height/2);
+            // Download
+            const link = document.createElement('a');
+            link.download = `icon-${size}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+            // Nach Download alles zurücksetzen
+            setTimeout(() => {
+                canvas.style.position = '';
+                canvas.style.top = '';
+                canvas.style.left = '';
+                canvas.style.width = '';
+                canvas.style.height = '';
+                canvas.width = size;
+                canvas.height = size;
+                Array.from(document.getElementsByTagName('button')).forEach(btn => btn.style.display = 'inline-block');
+                document.body.style.overflow = '';
+                document.body.style.background = '';
+            }, 500);
+        }
+    </script>
+</body>
+</html>
